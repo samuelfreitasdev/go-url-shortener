@@ -1,0 +1,16 @@
+### GET request defaut
+GET http://localhost:9808
+
+###
+
+### POST Create short url
+POST http://localhost:9808
+
+{
+  "url": "https://www.google.com"
+}
+
+###
+
+### Get URL from short url
+GET http://localhost:9808/hB5TnJXi

@@ -1,0 +1,26 @@
+package store
+
+import (
+	"github.com/stretchr/testify/assert"
+	"testing"
+)
+
+var testStoreService = &StoreService{}
+
+func init() {
+	testStoreService = InitializeStore()
+}
+
+func TestStoreInit(t *testing.T) {
+	assert.True(t, testStoreService.redisClient != nil, "Redis client should not be nil")
+}
+
+func TestInsertiongAndRetrievingUrl(t *testing.T) {
+	originalUrl := "https://www.example.com"
+	shortUrl := "Zdas123"
+
+	SaveUrl(shortUrl, originalUrl)
+	retrievedUrl := GetUrl(shortUrl)
+
+	assert.Equal(t, originalUrl, retrievedUrl, "Retrieved URL should match the original URL")
+}
