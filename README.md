@@ -17,7 +17,7 @@ gets the same code. Entries expire after 6 hours.
 
 ## Run
 
-You need Go 1.24 and Docker.
+You need Go 1.25 and Docker.
 
 ```bash
 docker compose up -d
