@@ -47,7 +47,11 @@ func CreateShortUrl(c *gin.Context) {
 	}
 
 	short := shortener.GenerateShortLink(request.OriginalUrl)
-	store.SaveUrl(short, request.OriginalUrl)
+	if err := store.SaveUrl(short, request.OriginalUrl); err != nil {
+		_ = c.Error(err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+		return
+	}
 
 	c.JSON(http.StatusOK, gin.H{
 		"message":      "URL shortened successfully",

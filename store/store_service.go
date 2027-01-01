@@ -44,11 +44,12 @@ func InitializeStore() *StoreService {
 	return storeService
 }
 
-func SaveUrl(shortUrl string, original string) {
+func SaveUrl(shortUrl string, original string) error {
 	err := storeService.redisClient.Set(ctx, shortUrl, original, CacheDuration).Err()
 	if err != nil {
-		panic(fmt.Sprintf("Failed to save url: %s", err))
+		return fmt.Errorf("failed to save url: %w", err)
 	}
+	return nil
 }
 
 // ErrNotFound is returned when a short code does not exist or has expired.
