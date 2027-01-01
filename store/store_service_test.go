@@ -19,7 +19,7 @@ func TestInsertiongAndRetrievingUrl(t *testing.T) {
 	originalUrl := "https://www.example.com"
 	shortUrl := "Zdas123"
 
-	SaveUrl(shortUrl, originalUrl)
+	assert.NoError(t, SaveUrl(shortUrl, originalUrl))
 	retrievedUrl, err := GetUrl(shortUrl)
 	assert.NoError(t, err)
 
