@@ -24,7 +24,11 @@ docker compose up -d
 go run .
 ```
 
-The server listens on port 9808.
+The server listens on port 9808 and connects to Redis at `localhost:6379`. Set `PORT` or `REDIS_ADDR` to change them:
+
+```bash
+PORT=8080 REDIS_ADDR=redis.internal:6379 go run .
+```
 
 ```bash
 curl -X POST http://localhost:9808 -d '{"url": "https://www.google.com"}'
@@ -42,5 +46,4 @@ go test ./...
 
 ## Limits
 
-This is a study project: the Redis address is fixed at `localhost:6379`, and an unknown code returns a server error
-instead of 404.
+This is a study project: an unknown code returns a server error instead of 404.
