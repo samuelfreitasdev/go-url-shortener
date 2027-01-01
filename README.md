@@ -44,6 +44,23 @@ To stop the containers:
 docker compose down
 ```
 
+## Published image
+
+Each release publishes an image to GitHub Container Registry, tagged with the release tag and `latest`. To run it
+without building:
+
+```bash
+docker network create shortener
+```
+
+```bash
+docker run -d --name redis --network shortener redis:8
+```
+
+```bash
+docker run --rm -p 9808:9808 --network shortener -e REDIS_ADDR=redis:6379 ghcr.io/samuelfreitasdev/go-url-shortener
+```
+
 ## API
 
 | Method | Path     | Body               | Responses                                           |
