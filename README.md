@@ -50,10 +50,10 @@ docker compose down
 |--------|----------|--------------------|-----------------------------------------------------|
 | `GET`  | `/`      |                    | `200` welcome message                               |
 | `GET`  | `/health` |                   | `200` ready; `503` Redis unreachable                |
-| `POST` | `/`      | `{"url": "..."}`   | `200` with `short_url`; `400` for an invalid URL    |
+| `POST` | `/`      | `{"url": "..."}`   | `200` with `short_url`; `400` for an invalid URL; `413` body over 16 KiB |
 | `GET`  | `/:code` |                    | `302` to the original URL; `404` unknown or expired |
 
-Only absolute `http` and `https` URLs are accepted.
+Only absolute `http` and `https` URLs of up to 2048 characters are accepted.
 
 On `SIGTERM` or `Ctrl+C` the server finishes the requests in progress, for up to 10 seconds, before stopping.
 
@@ -94,7 +94,7 @@ stack starts, shortens a URL and redirects it.
 - **Fixed expiry.** Every entry lasts 6 hours; it cannot be set per URL.
 - **Redis only.** There is no other database, so the data lasts only as long as Redis keeps it.
 - **Host from the request.** Without `BASE_URL`, `short_url` repeats the `Host` header sent by the client.
-- **No protection against abuse.** There is no authentication, rate limiting or request size limit.
+- **No protection against abuse.** There is no authentication or rate limiting.
 
 ## Project layout
 
