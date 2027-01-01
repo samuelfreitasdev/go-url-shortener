@@ -5,7 +5,15 @@ import (
 	"github.com/gin-gonic/gin"
 	"go-url-shortener/handler"
 	"go-url-shortener/store"
+	"os"
 )
+
+func listenAddr() string {
+	if port := os.Getenv("PORT"); port != "" {
+		return ":" + port
+	}
+	return ":9808"
+}
 
 func main() {
 	fmt.Printf("Hello Go URL Shortener !🚀")
@@ -22,7 +30,7 @@ func main() {
 
 	store.InitializeStore()
 
-	err := r.Run(":9808")
+	err := r.Run(listenAddr())
 	if err != nil {
 		fmt.Println("Error starting server:", err)
 		return

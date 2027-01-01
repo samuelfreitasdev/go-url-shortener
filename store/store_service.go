@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"fmt"
+	"os"
 	"github.com/go-redis/redis/v8"
 	"time"
 )
@@ -18,9 +19,16 @@ var (
 
 const CacheDuration = 6 * time.Hour
 
+func redisAddr() string {
+	if addr := os.Getenv("REDIS_ADDR"); addr != "" {
+		return addr
+	}
+	return "localhost:6379"
+}
+
 func InitializeStore() *StoreService {
 	redisClient := redis.NewClient(&redis.Options{
-		Addr:     "localhost:6379",
+		Addr:     redisAddr(),
 		Password: "", // no password set
 		DB:       0,  // use default DB
 	})
