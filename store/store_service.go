@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"github.com/go-redis/redis/v8"
 	"os"
@@ -50,10 +51,16 @@ func SaveUrl(shortUrl string, original string) {
 	}
 }
 
-func GetUrl(shortUrl string) string {
+// ErrNotFound is returned when a short code does not exist or has expired.
+var ErrNotFound = errors.New("short url not found")
+
+func GetUrl(shortUrl string) (string, error) {
 	result, err := storeService.redisClient.Get(ctx, shortUrl).Result()
-	if err != nil {
-		panic(fmt.Sprintf("Failed to get url: %s", err))
+	if errors.Is(err, redis.Nil) {
+		return "", ErrNotFound
 	}
-	return result
+	if err != nil {
+		return "", fmt.Errorf("failed to get url: %w", err)
+	}
+	return result, nil
 }
