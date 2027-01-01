@@ -17,6 +17,13 @@ flowchart LR
     A -->|302 redirect| C
 ```
 
+## Stack
+
+- Go 1.26 with [Gin](https://github.com/gin-gonic/gin)
+- Redis 8
+- Docker and Docker Compose
+- GitHub Actions for CI, and Dependabot for updates
+
 ## Quick start
 
 You only need Docker:
@@ -30,6 +37,12 @@ curl -X POST http://localhost:9808 -d '{"url": "https://www.google.com"}'
 ```
 
 Open the returned `short_url` in a browser to be redirected. More sample requests are in `requests.http`.
+
+To stop the containers:
+
+```bash
+docker compose down
+```
 
 ## API
 
@@ -56,7 +69,7 @@ With `docker compose`, only `BASE_URL` is passed through from your environment.
 
 ## Development
 
-You need Go 1.25 and Docker.
+You need Go 1.26 or newer, Docker and `make`.
 
 | Command     | What it does                                   |
 |-------------|------------------------------------------------|
@@ -65,6 +78,9 @@ You need Go 1.25 and Docker.
 | `make lint` | Checks formatting and runs `go vet`            |
 | `make up`   | Starts the API and Redis in Docker             |
 | `make down` | Stops the containers                           |
+
+CI runs on every pull request: formatting, `go vet`, build and tests against a real Redis, plus a check that the Docker
+stack starts, shortens a URL and redirects it.
 
 ## Project layout
 
