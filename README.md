@@ -58,7 +58,7 @@ Only absolute `http` and `https` URLs are accepted.
 On `SIGTERM` or `Ctrl+C` the server finishes the requests in progress, for up to 10 seconds, before stopping.
 
 The short code is the first 8 characters of a Base58 string derived from the SHA-256 of the URL, so the same URL always
-gets the same code. Entries expire after 6 hours.
+gets the same code. If another URL already holds that code, a different one is derived. Entries expire after 6 hours.
 
 ## Configuration
 
@@ -89,8 +89,8 @@ stack starts, shortens a URL and redirects it.
 
 - **Deterministic codes.** The code comes from a hash of the URL, so no counter or lookup is needed and shortening the
   same URL again returns the same code and restarts its 6 hours.
-- **Possible collisions.** Only 8 characters are kept and they are not checked before saving, so two URLs with the same
-  code would overwrite each other.
+- **Collisions.** Only 8 characters are kept, so a code is saved only if it is free; otherwise another one is derived,
+  up to 5 times.
 - **Fixed expiry.** Every entry lasts 6 hours; it cannot be set per URL.
 - **Redis only.** There is no other database, so the data lasts only as long as Redis keeps it.
 - **Host from the request.** Without `BASE_URL`, `short_url` repeats the `Host` header sent by the client.

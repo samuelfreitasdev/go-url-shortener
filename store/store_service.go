@@ -44,8 +44,23 @@ func InitializeStore() *StoreService {
 	return storeService
 }
 
+// ErrCodeTaken is returned when a short code already points to another URL.
+var ErrCodeTaken = errors.New("short code already in use")
+
+// SaveUrl stores the URL under the code, or renews its expiry if it is already there.
 func SaveUrl(shortUrl string, original string) error {
-	err := storeService.redisClient.Set(ctx, shortUrl, original, CacheDuration).Err()
+	// NX with GET writes only when the key is free and otherwise returns its current value.
+	current, err := storeService.redisClient.SetArgs(ctx, shortUrl, original,
+		redis.SetArgs{Mode: "NX", Get: true, TTL: CacheDuration}).Result()
+	switch {
+	case errors.Is(err, redis.Nil):
+		return nil
+	case err != nil:
+	case current != original:
+		return ErrCodeTaken
+	default:
+		err = storeService.redisClient.Expire(ctx, shortUrl, CacheDuration).Err()
+	}
 	if err != nil {
 		return fmt.Errorf("failed to save url: %w", err)
 	}
