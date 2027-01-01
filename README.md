@@ -17,10 +17,16 @@ gets the same code. Entries expire after 6 hours.
 
 ## Run
 
-You need Go 1.25 and Docker.
+With Docker, which starts the API and Redis:
 
 ```bash
-docker compose up -d
+docker compose up -d --build
+```
+
+Or, with Go 1.25, run only Redis in Docker and the API on your machine:
+
+```bash
+docker compose up -d redis
 go run .
 ```
 
