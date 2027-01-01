@@ -75,11 +75,11 @@ You need Go 1.26 or newer, Docker and `make`.
 |-------------|------------------------------------------------|
 | `make run`  | Starts Redis in Docker and the API on your machine |
 | `make test` | Runs the tests against Redis                   |
-| `make lint` | Checks formatting and runs `go vet`            |
+| `make lint` | Checks formatting and runs `golangci-lint`     |
 | `make up`   | Starts the API and Redis in Docker             |
 | `make down` | Stops the containers                           |
 
-CI runs on every pull request: formatting, `go vet`, build and tests against a real Redis, plus a check that the Docker
+CI runs on every pull request: formatting, `go vet`, `golangci-lint`, build and tests against a real Redis, plus a check that the Docker
 stack starts, shortens a URL and redirects it.
 
 ## Project layout
