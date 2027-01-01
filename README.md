@@ -38,6 +38,9 @@ Open the returned `short_url` in a browser to be redirected. More sample request
 
 Only absolute `http` and `https` URLs are accepted; anything else gets a 400.
 
+The returned `short_url` uses the scheme and host of the request. Behind a proxy that terminates TLS, set `BASE_URL`
+(for example `https://sho.rt`).
+
 ## Test
 
 The store tests need Redis running.
