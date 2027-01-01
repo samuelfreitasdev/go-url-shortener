@@ -37,6 +37,19 @@ func shortUrl(r *http.Request, code string) string {
 // maxBodyBytes leaves room for the longest accepted URL, even with JSON escapes.
 const maxBodyBytes = 16 << 10
 
+// saveUrl stores the URL and returns its code, deriving another one while the code is taken.
+func saveUrl(original string) (code string, err error) {
+	seed := original
+	for range 5 {
+		code = shortener.GenerateShortLink(seed)
+		if err = store.SaveUrl(code, original); !errors.Is(err, store.ErrCodeTaken) {
+			break
+		}
+		seed += "#"
+	}
+	return code, err
+}
+
 func CreateShortUrl(c *gin.Context) {
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxBodyBytes)
 	var request UrlCreationRequest
@@ -54,8 +67,8 @@ func CreateShortUrl(c *gin.Context) {
 		return
 	}
 
-	short := shortener.GenerateShortLink(request.OriginalUrl)
-	if err := store.SaveUrl(short, request.OriginalUrl); err != nil {
+	short, err := saveUrl(request.OriginalUrl)
+	if err != nil {
 		_ = c.Error(err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
 		return
