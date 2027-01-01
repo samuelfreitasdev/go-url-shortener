@@ -6,3 +6,7 @@
 *.http
 Dockerfile
 docker-compose.yml
+Makefile
+LICENSE
+.editorconfig
+.gitignore

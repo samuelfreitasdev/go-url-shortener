@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"go-url-shortener/store"
+	"github.com/samuelfreitasdev/go-url-shortener/store"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
