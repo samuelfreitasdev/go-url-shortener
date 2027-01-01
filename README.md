@@ -85,6 +85,17 @@ You need Go 1.26 or newer, Docker and `make`.
 CI runs on every pull request: formatting, `go vet`, `golangci-lint`, build and tests against a real Redis, plus a check that the Docker
 stack starts, shortens a URL and redirects it.
 
+## Design decisions and limitations
+
+- **Deterministic codes.** The code comes from a hash of the URL, so no counter or lookup is needed and shortening the
+  same URL again returns the same code and restarts its 6 hours.
+- **Possible collisions.** Only 8 characters are kept and they are not checked before saving, so two URLs with the same
+  code would overwrite each other.
+- **Fixed expiry.** Every entry lasts 6 hours; it cannot be set per URL.
+- **Redis only.** There is no other database, so the data lasts only as long as Redis keeps it.
+- **Host from the request.** Without `BASE_URL`, `short_url` repeats the `Host` header sent by the client.
+- **No protection against abuse.** There is no authentication, rate limiting or request size limit.
+
 ## Project layout
 
 ```
@@ -96,7 +107,7 @@ store/       Redis access
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## License
 
