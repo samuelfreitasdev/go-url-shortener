@@ -12,7 +12,7 @@ import (
 )
 
 type UrlCreationRequest struct {
-	OriginalUrl string `json:"url" binding:"required"`
+	OriginalUrl string `json:"url" binding:"required,max=2048"`
 }
 
 func isWebUrl(raw string) bool {
@@ -34,6 +34,9 @@ func shortUrl(r *http.Request, code string) string {
 	return base + "/" + code
 }
 
+// maxBodyBytes leaves room for the longest accepted URL, even with JSON escapes.
+const maxBodyBytes = 16 << 10
+
 // saveUrl stores the URL and returns its code, deriving another one while the code is taken.
 func saveUrl(original string) (code string, err error) {
 	seed := original
@@ -48,9 +51,14 @@ func saveUrl(original string) (code string, err error) {
 }
 
 func CreateShortUrl(c *gin.Context) {
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxBodyBytes)
 	var request UrlCreationRequest
 	if err := c.ShouldBindJSON(&request); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		status := http.StatusBadRequest
+		if tooLarge := new(http.MaxBytesError); errors.As(err, &tooLarge) {
+			status = http.StatusRequestEntityTooLarge
+		}
+		c.JSON(status, gin.H{"error": err.Error()})
 		return
 	}
 
