@@ -6,16 +6,27 @@ import (
 	"go-url-shortener/shortener"
 	"go-url-shortener/store"
 	"net/http"
+	"net/url"
 )
 
 type UrlCreationRequest struct {
 	OriginalUrl string `json:"url" binding:"required"`
 }
 
+func isWebUrl(raw string) bool {
+	u, err := url.ParseRequestURI(raw)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != ""
+}
+
 func CreateShortUrl(c *gin.Context) {
 	var request UrlCreationRequest
 	if err := c.ShouldBindJSON(&request); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if !isWebUrl(request.OriginalUrl) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "url must be an absolute http or https URL"})
 		return
 	}
 
