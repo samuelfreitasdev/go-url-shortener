@@ -1,2 +1,13 @@
+# IDE
 .idea/
+.vscode/
 *.iml
+
+# Build output
+/go-url-shortener
+*.test
+*.out
+
+# Local
+.env
+.DS_Store

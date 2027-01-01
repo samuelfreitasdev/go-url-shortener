@@ -1,4 +1,4 @@
-module go-url-shortener
+module github.com/samuelfreitasdev/go-url-shortener
 
 go 1.26.0
 
