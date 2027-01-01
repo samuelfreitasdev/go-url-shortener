@@ -7,6 +7,8 @@ import (
 	"go-url-shortener/store"
 	"net/http"
 	"net/url"
+	"os"
+	"strings"
 )
 
 type UrlCreationRequest struct {
@@ -16,6 +18,20 @@ type UrlCreationRequest struct {
 func isWebUrl(raw string) bool {
 	u, err := url.ParseRequestURI(raw)
 	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Hostname() != ""
+}
+
+// shortUrl builds the public address of a code. BASE_URL wins over the request,
+// which is needed behind a proxy that terminates TLS.
+func shortUrl(r *http.Request, code string) string {
+	base := strings.TrimRight(os.Getenv("BASE_URL"), "/")
+	if base == "" {
+		scheme := "http"
+		if r.TLS != nil {
+			scheme = "https"
+		}
+		base = scheme + "://" + r.Host
+	}
+	return base + "/" + code
 }
 
 func CreateShortUrl(c *gin.Context) {
@@ -33,11 +49,10 @@ func CreateShortUrl(c *gin.Context) {
 	short := shortener.GenerateShortLink(request.OriginalUrl)
 	store.SaveUrl(short, request.OriginalUrl)
 
-	host := c.Request.Host
 	c.JSON(http.StatusOK, gin.H{
 		"message":      "URL shortened successfully",
 		"original_url": request.OriginalUrl,
-		"short_url":    host + "/" + short,
+		"short_url":    shortUrl(c.Request, short),
 	})
 }
 
