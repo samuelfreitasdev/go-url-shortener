@@ -49,10 +49,13 @@ docker compose down
 | Method | Path     | Body               | Responses                                           |
 |--------|----------|--------------------|-----------------------------------------------------|
 | `GET`  | `/`      |                    | `200` welcome message                               |
+| `GET`  | `/health` |                   | `200` ready; `503` Redis unreachable                |
 | `POST` | `/`      | `{"url": "..."}`   | `200` with `short_url`; `400` for an invalid URL    |
 | `GET`  | `/:code` |                    | `302` to the original URL; `404` unknown or expired |
 
 Only absolute `http` and `https` URLs are accepted.
+
+On `SIGTERM` or `Ctrl+C` the server finishes the requests in progress, for up to 10 seconds, before stopping.
 
 The short code is the first 8 characters of a Base58 string derived from the SHA-256 of the URL, so the same URL always
 gets the same code. Entries expire after 6 hours.

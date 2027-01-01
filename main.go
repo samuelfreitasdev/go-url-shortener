@@ -1,11 +1,16 @@
 package main
 
 import (
+	"context"
 	"fmt"
+	"net"
+	"os"
+	"os/signal"
+	"syscall"
+
 	"github.com/gin-gonic/gin"
 	"github.com/samuelfreitasdev/go-url-shortener/handler"
 	"github.com/samuelfreitasdev/go-url-shortener/store"
-	"os"
 )
 
 func listenAddr() string {
@@ -16,7 +21,7 @@ func listenAddr() string {
 }
 
 func main() {
-	fmt.Printf("Hello Go URL Shortener !🚀")
+	fmt.Println("Hello Go URL Shortener !🚀")
 
 	r := gin.Default()
 	r.GET("/", func(c *gin.Context) {
@@ -25,14 +30,24 @@ func main() {
 		})
 	})
 
+	r.GET("/health", handler.Health)
 	r.POST("/", handler.CreateShortUrl)
 	r.GET("/:shortUrl", handler.RedirectUrl)
 
-	store.InitializeStore()
+	storeService := store.InitializeStore()
+	defer func() { _ = storeService.Close() }()
 
-	err := r.Run(listenAddr())
+	listener, err := net.Listen("tcp", listenAddr())
 	if err != nil {
 		fmt.Println("Error starting server:", err)
 		return
+	}
+	fmt.Println("Listening on", listener.Addr())
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	if err := serve(ctx, listener, r); err != nil {
+		fmt.Println("Error running server:", err)
 	}
 }

@@ -65,3 +65,13 @@ func GetUrl(shortUrl string) (string, error) {
 	}
 	return result, nil
 }
+
+// Ping reports whether Redis is reachable.
+func Ping(ctx context.Context) error {
+	return storeService.redisClient.Ping(ctx).Err()
+}
+
+// Close releases the Redis connections.
+func (s *StoreService) Close() error {
+	return s.redisClient.Close()
+}

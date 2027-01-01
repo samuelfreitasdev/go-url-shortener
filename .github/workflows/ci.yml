@@ -50,7 +50,7 @@ jobs:
       - run: docker compose up -d --build --wait
       - name: Shorten a URL and follow it
         run: |
-          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:9808
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:9808/health
           short=$(curl -fsS -X POST http://localhost:9808 -d '{"url": "https://www.example.com"}' | jq -r .short_url)
           test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$short")" = "302 https://www.example.com/"
       - if: failure()
