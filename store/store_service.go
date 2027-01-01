@@ -13,10 +13,7 @@ type StoreService struct {
 	redisClient *redis.Client
 }
 
-var (
-	storeService = &StoreService{}
-	ctx          = context.Background()
-)
+var ctx = context.Background()
 
 const CacheDuration = 6 * time.Hour
 
@@ -40,17 +37,16 @@ func InitializeStore() *StoreService {
 	}
 
 	fmt.Println("Redis connection established:", pong)
-	storeService.redisClient = redisClient
-	return storeService
+	return &StoreService{redisClient: redisClient}
 }
 
 // ErrCodeTaken is returned when a short code already points to another URL.
 var ErrCodeTaken = errors.New("short code already in use")
 
 // SaveUrl stores the URL under the code, or renews its expiry if it is already there.
-func SaveUrl(shortUrl string, original string) error {
+func (s *StoreService) SaveUrl(shortUrl string, original string) error {
 	// NX with GET writes only when the key is free and otherwise returns its current value.
-	current, err := storeService.redisClient.SetArgs(ctx, shortUrl, original,
+	current, err := s.redisClient.SetArgs(ctx, shortUrl, original,
 		redis.SetArgs{Mode: "NX", Get: true, TTL: CacheDuration}).Result()
 	switch {
 	case errors.Is(err, redis.Nil):
@@ -59,7 +55,7 @@ func SaveUrl(shortUrl string, original string) error {
 	case current != original:
 		return ErrCodeTaken
 	default:
-		err = storeService.redisClient.Expire(ctx, shortUrl, CacheDuration).Err()
+		err = s.redisClient.Expire(ctx, shortUrl, CacheDuration).Err()
 	}
 	if err != nil {
 		return fmt.Errorf("failed to save url: %w", err)
@@ -70,8 +66,8 @@ func SaveUrl(shortUrl string, original string) error {
 // ErrNotFound is returned when a short code does not exist or has expired.
 var ErrNotFound = errors.New("short url not found")
 
-func GetUrl(shortUrl string) (string, error) {
-	result, err := storeService.redisClient.Get(ctx, shortUrl).Result()
+func (s *StoreService) GetUrl(shortUrl string) (string, error) {
+	result, err := s.redisClient.Get(ctx, shortUrl).Result()
 	if errors.Is(err, redis.Nil) {
 		return "", ErrNotFound
 	}
@@ -82,8 +78,8 @@ func GetUrl(shortUrl string) (string, error) {
 }
 
 // Ping reports whether Redis is reachable.
-func Ping(ctx context.Context) error {
-	return storeService.redisClient.Ping(ctx).Err()
+func (s *StoreService) Ping(ctx context.Context) error {
+	return s.redisClient.Ping(ctx).Err()
 }
 
 // Close releases the Redis connections.

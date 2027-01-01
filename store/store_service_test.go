@@ -19,9 +19,21 @@ func TestInsertiongAndRetrievingUrl(t *testing.T) {
 	originalUrl := "https://www.example.com"
 	shortUrl := "Zdas123"
 
-	assert.NoError(t, SaveUrl(shortUrl, originalUrl))
-	retrievedUrl, err := GetUrl(shortUrl)
+	assert.NoError(t, testStoreService.SaveUrl(shortUrl, originalUrl))
+	retrievedUrl, err := testStoreService.GetUrl(shortUrl)
 	assert.NoError(t, err)
 
 	assert.Equal(t, originalUrl, retrievedUrl, "Retrieved URL should match the original URL")
+}
+
+func TestSaveUrlKeepsTheFirstUrlOfACode(t *testing.T) {
+	const code, original = "taken123", "https://www.example.com/first"
+
+	assert.NoError(t, testStoreService.SaveUrl(code, original))
+	assert.NoError(t, testStoreService.SaveUrl(code, original))
+	assert.ErrorIs(t, testStoreService.SaveUrl(code, "https://www.example.com/second"), ErrCodeTaken)
+
+	kept, err := testStoreService.GetUrl(code)
+	assert.NoError(t, err)
+	assert.Equal(t, original, kept)
 }

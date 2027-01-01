@@ -23,6 +23,10 @@ func listenAddr() string {
 func main() {
 	fmt.Println("Hello Go URL Shortener !🚀")
 
+	storeService := store.InitializeStore()
+	defer func() { _ = storeService.Close() }()
+	h := handler.Handler{Store: storeService}
+
 	r := gin.Default()
 	r.GET("/", func(c *gin.Context) {
 		c.JSON(200, gin.H{
@@ -30,12 +34,9 @@ func main() {
 		})
 	})
 
-	r.GET("/health", handler.Health)
-	r.POST("/", handler.CreateShortUrl)
-	r.GET("/:shortUrl", handler.RedirectUrl)
-
-	storeService := store.InitializeStore()
-	defer func() { _ = storeService.Close() }()
+	r.GET("/health", h.Health)
+	r.POST("/", h.CreateShortUrl)
+	r.GET("/:shortUrl", h.RedirectUrl)
 
 	listener, err := net.Listen("tcp", listenAddr())
 	if err != nil {

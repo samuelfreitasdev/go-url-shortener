@@ -9,16 +9,14 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	"github.com/samuelfreitasdev/go-url-shortener/store"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestCreateShortUrlKeepsBothUrlsOnCollision(t *testing.T) {
-	service := store.InitializeStore()
-	t.Cleanup(func() { _ = service.Close() })
+	h := Handler{Store: memoryStore{}}
 	r := gin.New()
-	r.POST("/", CreateShortUrl)
-	r.GET("/:shortUrl", RedirectUrl)
+	r.POST("/", h.CreateShortUrl)
+	r.GET("/:shortUrl", h.RedirectUrl)
 
 	// Both URLs hash to the same code.
 	urls := []string{"https://example.com/5254813", "https://example.com/6301795"}
@@ -41,7 +39,7 @@ func TestCreateShortUrlKeepsBothUrlsOnCollision(t *testing.T) {
 
 func TestCreateShortUrlRejectsLargeInput(t *testing.T) {
 	r := gin.New()
-	r.POST("/", CreateShortUrl)
+	r.POST("/", Handler{Store: memoryStore{}}.CreateShortUrl)
 
 	for size, status := range map[int]int{
 		3_000:  http.StatusBadRequest,

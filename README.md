@@ -117,7 +117,7 @@ stack starts, shortens a URL and redirects it.
 
 ```
 main.go      routes and startup
-handler/     HTTP handlers
+handler/     HTTP handlers and the storage interface
 shortener/   short code generation
 store/       Redis access
 ```

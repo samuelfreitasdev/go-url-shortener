@@ -6,16 +6,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/samuelfreitasdev/go-url-shortener/store"
-
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestCreateShortUrlValidation(t *testing.T) {
-	store.InitializeStore()
 	r := gin.New()
-	r.POST("/", CreateShortUrl)
+	r.POST("/", Handler{Store: memoryStore{}}.CreateShortUrl)
 
 	cases := map[string]int{
 		"https://www.example.com/path?q=1": http.StatusOK,
