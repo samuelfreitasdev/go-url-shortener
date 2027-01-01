@@ -1,6 +1,13 @@
 # go-url-shortener
 
+[![CI](https://github.com/samuelfreitasdev/go-url-shortener/actions/workflows/ci.yml/badge.svg)](https://github.com/samuelfreitasdev/go-url-shortener/actions/workflows/ci.yml)
+![Go](https://img.shields.io/github/go-mod/go-version/samuelfreitasdev/go-url-shortener)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A small URL shortener written in Go, with [Gin](https://github.com/gin-gonic/gin) for HTTP and Redis for storage.
+
+> This is a study project (proof of concept). It has no authentication or rate limiting and is not meant for
+> production.
 
 ```mermaid
 flowchart LR
@@ -10,51 +17,68 @@ flowchart LR
     A -->|302 redirect| C
 ```
 
-## How it works
+## Quick start
 
-The short code is the first 8 characters of a Base58 string derived from the SHA-256 of the URL, so the same URL always
-gets the same code. Entries expire after 6 hours.
-
-## Run
-
-With Docker, which starts the API and Redis:
+You only need Docker:
 
 ```bash
 docker compose up -d --build
-```
-
-Or, with Go 1.25, run only Redis in Docker and the API on your machine:
-
-```bash
-docker compose up -d redis
-go run .
-```
-
-The server listens on port 9808 and connects to Redis at `localhost:6379`. Set `PORT` or `REDIS_ADDR` to change them:
-
-```bash
-PORT=8080 REDIS_ADDR=redis.internal:6379 go run .
 ```
 
 ```bash
 curl -X POST http://localhost:9808 -d '{"url": "https://www.google.com"}'
 ```
 
-Open the returned `short_url` in a browser to be redirected. More sample requests are in `GET .http`.
+Open the returned `short_url` in a browser to be redirected. More sample requests are in `requests.http`.
 
-Only absolute `http` and `https` URLs are accepted; anything else gets a 400.
+## API
 
-The returned `short_url` uses the scheme and host of the request. Behind a proxy that terminates TLS, set `BASE_URL`
-(for example `https://sho.rt`).
+| Method | Path     | Body               | Responses                                           |
+|--------|----------|--------------------|-----------------------------------------------------|
+| `GET`  | `/`      |                    | `200` welcome message                               |
+| `POST` | `/`      | `{"url": "..."}`   | `200` with `short_url`; `400` for an invalid URL    |
+| `GET`  | `/:code` |                    | `302` to the original URL; `404` unknown or expired |
 
-## Test
+Only absolute `http` and `https` URLs are accepted.
 
-The store tests need Redis running.
+The short code is the first 8 characters of a Base58 string derived from the SHA-256 of the URL, so the same URL always
+gets the same code. Entries expire after 6 hours.
 
-```bash
-go test ./...
+## Configuration
+
+| Variable     | Default            | Description                                                          |
+|--------------|--------------------|----------------------------------------------------------------------|
+| `PORT`       | `9808`             | Port the server listens on                                           |
+| `REDIS_ADDR` | `localhost:6379`   | Redis address                                                        |
+| `BASE_URL`   | taken from request | Public address used in `short_url`, for example behind a TLS proxy   |
+
+With `docker compose`, only `BASE_URL` is passed through from your environment.
+
+## Development
+
+You need Go 1.25 and Docker.
+
+| Command     | What it does                                   |
+|-------------|------------------------------------------------|
+| `make run`  | Starts Redis in Docker and the API on your machine |
+| `make test` | Runs the tests against Redis                   |
+| `make lint` | Checks formatting and runs `go vet`            |
+| `make up`   | Starts the API and Redis in Docker             |
+| `make down` | Stops the containers                           |
+
+## Project layout
+
+```
+main.go      routes and startup
+handler/     HTTP handlers
+shortener/   short code generation
+store/       Redis access
 ```
 
-## Limits
+## Contributing
 
-This is a study project. An unknown or expired code returns 404.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE)

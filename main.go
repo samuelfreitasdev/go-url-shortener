@@ -3,8 +3,8 @@ package main
 import (
 	"fmt"
 	"github.com/gin-gonic/gin"
-	"go-url-shortener/handler"
-	"go-url-shortener/store"
+	"github.com/samuelfreitasdev/go-url-shortener/handler"
+	"github.com/samuelfreitasdev/go-url-shortener/store"
 	"os"
 )
 

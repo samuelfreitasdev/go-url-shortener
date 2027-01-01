@@ -3,8 +3,8 @@ package handler
 import (
 	"errors"
 	"github.com/gin-gonic/gin"
-	"go-url-shortener/shortener"
-	"go-url-shortener/store"
+	"github.com/samuelfreitasdev/go-url-shortener/shortener"
+	"github.com/samuelfreitasdev/go-url-shortener/store"
 	"net/http"
 	"net/url"
 	"os"
