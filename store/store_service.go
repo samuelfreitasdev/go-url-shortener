@@ -3,8 +3,8 @@ package store
 import (
 	"context"
 	"fmt"
-	"os"
 	"github.com/go-redis/redis/v8"
+	"os"
 	"time"
 )
 
