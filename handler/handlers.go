@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"errors"
 	"github.com/gin-gonic/gin"
 	"github.com/samuelfreitasdev/go-url-shortener/shortener"
@@ -10,6 +11,20 @@ import (
 	"os"
 	"strings"
 )
+
+// Store keeps the URL behind each short code.
+type Store interface {
+	// SaveUrl returns store.ErrCodeTaken when the code holds another URL.
+	SaveUrl(code, original string) error
+	// GetUrl returns store.ErrNotFound when the code does not exist.
+	GetUrl(code string) (string, error)
+	Ping(ctx context.Context) error
+}
+
+// Handler serves the HTTP routes on top of a Store.
+type Handler struct {
+	Store Store
+}
 
 type UrlCreationRequest struct {
 	OriginalUrl string `json:"url" binding:"required,max=2048"`
@@ -38,11 +53,11 @@ func shortUrl(r *http.Request, code string) string {
 const maxBodyBytes = 16 << 10
 
 // saveUrl stores the URL and returns its code, deriving another one while the code is taken.
-func saveUrl(original string) (code string, err error) {
+func (h Handler) saveUrl(original string) (code string, err error) {
 	seed := original
 	for range 5 {
 		code = shortener.GenerateShortLink(seed)
-		if err = store.SaveUrl(code, original); !errors.Is(err, store.ErrCodeTaken) {
+		if err = h.Store.SaveUrl(code, original); !errors.Is(err, store.ErrCodeTaken) {
 			break
 		}
 		seed += "#"
@@ -50,7 +65,7 @@ func saveUrl(original string) (code string, err error) {
 	return code, err
 }
 
-func CreateShortUrl(c *gin.Context) {
+func (h Handler) CreateShortUrl(c *gin.Context) {
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxBodyBytes)
 	var request UrlCreationRequest
 	if err := c.ShouldBindJSON(&request); err != nil {
@@ -67,7 +82,7 @@ func CreateShortUrl(c *gin.Context) {
 		return
 	}
 
-	short, err := saveUrl(request.OriginalUrl)
+	short, err := h.saveUrl(request.OriginalUrl)
 	if err != nil {
 		_ = c.Error(err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
@@ -81,9 +96,9 @@ func CreateShortUrl(c *gin.Context) {
 	})
 }
 
-func RedirectUrl(c *gin.Context) {
+func (h Handler) RedirectUrl(c *gin.Context) {
 	short := c.Param("shortUrl")
-	originalUrl, err := store.GetUrl(short)
+	originalUrl, err := h.Store.GetUrl(short)
 	if errors.Is(err, store.ErrNotFound) {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 		return
