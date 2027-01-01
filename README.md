@@ -46,4 +46,4 @@ go test ./...
 
 ## Limits
 
-This is a study project: an unknown code returns a server error instead of 404.
+This is a study project. An unknown or expired code returns 404.

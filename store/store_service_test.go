@@ -20,7 +20,8 @@ func TestInsertiongAndRetrievingUrl(t *testing.T) {
 	shortUrl := "Zdas123"
 
 	SaveUrl(shortUrl, originalUrl)
-	retrievedUrl := GetUrl(shortUrl)
+	retrievedUrl, err := GetUrl(shortUrl)
+	assert.NoError(t, err)
 
 	assert.Equal(t, originalUrl, retrievedUrl, "Retrieved URL should match the original URL")
 }

@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"errors"
 	"github.com/gin-gonic/gin"
 	"go-url-shortener/shortener"
 	"go-url-shortener/store"
@@ -31,6 +32,15 @@ func CreateShortUrl(c *gin.Context) {
 
 func RedirectUrl(c *gin.Context) {
 	short := c.Param("shortUrl")
-	originalUrl := store.GetUrl(short)
+	originalUrl, err := store.GetUrl(short)
+	if errors.Is(err, store.ErrNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		return
+	}
+	if err != nil {
+		_ = c.Error(err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+		return
+	}
 	c.Redirect(http.StatusFound, originalUrl)
 }
