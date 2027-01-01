@@ -36,6 +36,8 @@ curl -X POST http://localhost:9808 -d '{"url": "https://www.google.com"}'
 
 Open the returned `short_url` in a browser to be redirected. More sample requests are in `GET .http`.
 
+Only absolute `http` and `https` URLs are accepted; anything else gets a 400.
+
 ## Test
 
 The store tests need Redis running.
